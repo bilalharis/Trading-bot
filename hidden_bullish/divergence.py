@@ -21,7 +21,7 @@ class Settings:
     rsi_length: int = 14
     zone_low: float = 30.0          # bottom horizontal line on the RSI
     zone_high: float = 40.0         # top horizontal line on the RSI
-    left_bars: int = 3              # a swing low must be the lowest of the N candles before it
+    left_bars: int = 2              # a swing low must be the lowest of the N candles before it
     min_gap: int = 4                # min candles between the two lows
     max_gap: int = 20               # max candles between the two lows (~12 in your example)
     max_age: int = 3                # newest low must be within the last N closed candles
@@ -107,26 +107,25 @@ def find_setup(lows: list[float], closes: list[float], s: Settings | None = None
             continue
         price_b = _price_low(lows, b, s.wick_window, last)
 
-        # Older low A: try the closest first.
+        # Older low A must be the NEAREST previous RSI swing low (the one you would connect to).
+        # If that one fails any rule, this B is not a hidden bullish -- do not skip back to an older low.
         for a in range(b - s.min_gap, max(b - s.max_gap, 0) - 1, -1):
-            if r[a] is None or not _in_zone(r[a], s):
+            if r[a] is None or not _is_swing_low(r, a, s.left_bars, min(a + s.left_bars, b)):
                 continue
-            if not _is_swing_low(r, a, s.left_bars, min(a + s.left_bars, b)):
-                continue
-            if r[b] - r[a] < s.min_rsi_rise:
-                continue
+            if not _in_zone(r[a], s) or r[b] - r[a] < s.min_rsi_rise:
+                break
             between = r[a + 1:b]
             if any(v is None for v in between):
-                continue
+                break
             # RSI must bounce between the lows and stay above the line A->B.
             if max(between) - r[a] < s.min_bounce:
-                continue
+                break
             slope = (r[b] - r[a]) / (b - a)
             if any(v < r[a] + slope * (k + 1) - 1e-9 for k, v in enumerate(between)):
-                continue
+                break
             price_a = _price_low(lows, a, s.wick_window, last)
             if price_b >= price_a:
-                continue
+                break
             return Setup(a=a, b=b, rsi_a=r[a], rsi_b=r[b], price_a=price_a,
                          price_b=price_b, rsi_now=r[last], bars_since_b=last - b)
     return None
