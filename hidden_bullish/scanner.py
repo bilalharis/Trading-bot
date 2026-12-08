@@ -44,7 +44,8 @@ def run_once(args) -> list[tuple]:
                                   args.include_open, settings, args.workers)
         except Exception as e:  # one exchange being down must not stop the other
             print(f"[{name}] skipped: {e}")
-    hits.sort(key=lambda h: (h[3].bars_since_b, -(h[3].rsi_b - h[3].rsi_a)))
+    order = {n.title() if n != 'mexc' else 'MEXC': i for i, n in enumerate(['binance', 'mexc'])}
+    hits.sort(key=lambda h: (order.get(h[0], 9), h[3].bars_since_b, -(h[3].rsi_b - h[3].rsi_a)))
     return hits
 
 
