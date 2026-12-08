@@ -55,10 +55,11 @@ def print_hits(hits: list[tuple]) -> None:
         print("No coin matches right now.")
         return
     print(f"{'Exchange':<8} {'Coin':<14} {'Price':>12} {'Status':<12} {'RSI low A':>9} {'RSI low B':>9} "
-          f"{'Price A':>12} {'Price B':>12} {'RSI now':>8}")
+          f"{'Price A':>12} {'Price B':>12} {'RSI now':>8} {'Up from low':>11}")
     for ex, sym, price, s in hits:
         print(f"{ex:<8} {sym:<14} {price:>12.8g} {s.status:<12} {s.rsi_a:>9.1f} {s.rsi_b:>9.1f} "
-              f"{s.price_a:>12.8g} {s.price_b:>12.8g} {s.rsi_now:>8.1f}")
+              f"{s.price_a:>12.8g} {s.price_b:>12.8g} {s.rsi_now:>8.1f} {(price / s.price_b - 1) * 100:>+10.2f}%")
+    print("'Up from low' = how far price is above the newest low; small values leave room for a 1% scalp.")
     print("Price B < Price A (market down) while RSI B > RSI A (RSI up) = hidden bullish. "
           "Always confirm on the chart before trading.")
 
