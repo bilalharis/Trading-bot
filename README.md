@@ -31,3 +31,6 @@ python3 -m venv venv && ./venv/bin/pip install -r requirements.txt
 ./venv/bin/python -m hidden_bullish.scanner                # one scan
 ./venv/bin/python -m hidden_bullish.scanner --watch 5      # rescan every 5 min (use inside tmux/screen)
 ```
+
+## Hostinger shared hosting (Premium plan, no VPS): PHP version
+Folder `hostinger_php/` is the same scanner in PHP. Upload it, set the key in `config.php`, open `index.php?key=YOUR_WORD`.
