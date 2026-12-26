@@ -23,3 +23,11 @@ Useful flags: `--min-volume`, `--zone-low/--zone-high`, `--max-age`.
 Tests: `python -m unittest discover -s tests`
 
 This is a screening tool, not financial advice. Always confirm the setup on the chart.
+
+## Deploy on a Linux server (e.g. Hostinger VPS)
+```bash
+tar xzf hidden-bullish-scanner.tar.gz && cd Trading-bot
+python3 -m venv venv && ./venv/bin/pip install -r requirements.txt
+./venv/bin/python -m hidden_bullish.scanner                # one scan
+./venv/bin/python -m hidden_bullish.scanner --watch 5      # rescan every 5 min (use inside tmux/screen)
+```
